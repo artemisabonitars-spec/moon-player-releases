@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moon Player · Política de privacidad</title>
+<meta name="description" content="Política de privacidad de Moon Player para Windows.">
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1c1a; --muted: #5d5a54; --line: #e3dfd6; --accent: #5b4bb7; --card: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121216; --fg: #ecebf0; --muted: #a6a4ad; --line: #2b2a33; --accent: #a99cff; --card: #1a1a20; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 4px; }
+  h2 { font-size: 1.25rem; margin: 2.2em 0 .5em; padding-top: .6em; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 1.6em 0 .4em; }
+  p, li { color: var(--fg); }
+  .muted { color: var(--muted); font-size: .95rem; }
+  a { color: var(--accent); }
+  nav.lang { margin: 8px 0 24px; font-size: .95rem; }
+  .resumen { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px; }
+  .tabla { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: .6em 0 1em; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  section + section { margin-top: 64px; }
+</style>
+</head>
+<body>
+<main>
+
+<section id="es" lang="es">
+<h1>Política de privacidad de Moon Player para Windows</h1>
+<p class="muted">Última actualización: 26 de diciembre de 2026</p>
+<nav class="lang"><strong>Español</strong> · <a href="#en">English</a></nav>
+<div class="resumen">
+<p><strong>En pocas palabras</strong></p>
+<ul>
+  <li>Moon Player reproduce la música que ya tienes en tu PC. No tiene cuentas, anuncios ni analíticas propias, y quien la desarrolla no tiene servidores que reciban tus datos.</li>
+  <li>Tu biblioteca, playlists, ajustes y estadísticas se guardan en tu PC.</li>
+  <li>Para completar portadas, fotos, textos, créditos y letras, la app consulta servicios públicos con los datos de tus discos y canciones. Puedes apagarlo en Ajustes › Información en línea.</li>
+  <li>Tu música nunca se sube a internet. Solo pasa a otro dispositivo cuando tú lo pides: al sincronizar, con Moon Connect o al enviarla a un altavoz o televisor. Si conectas tu propio servidor o NAS con Moon Cloud, la app habla directamente con él.</li>
+  <li>La ventana de la app usa Microsoft Edge WebView2, un componente de Microsoft que puede enviarle datos técnicos.</li>
+</ul>
+</div>
+
+<h2>1. Quién es responsable</h2>
+<p>Moon Player para Windows (en adelante, «la app») la desarrolla Sara Artemisa. Para cualquier pregunta sobre esta política, escribe a <a href="mailto:artemisabonitars@gmail.com">artemisabonitars@gmail.com</a>.</p>
+
+<h2>2. Datos que se quedan en tu PC</h2>
+<p>La app guarda en tu usuario de Windows:</p>
+<ul>
+  <li>la biblioteca: rutas de tus carpetas de música, etiquetas de las canciones, portadas y huellas de audio (un resumen del audio que evita duplicar canciones al sincronizar);</li>
+  <li>tus playlists, la cola, tus etiquetas, el historial y las estadísticas de reproducción;</li>
+  <li>los ajustes, el ecualizador y los perfiles de audio;</li>
+  <li>lo descargado de internet: portadas, fotos y textos de artistas y álbumes, créditos, letras y traducciones;</li>
+  <li>los dispositivos emparejados para sincronizar y usar Moon Connect; los servidores que añades en Moon Cloud (dirección, nombre de usuario y opciones), la lista de su música y las canciones que descargas o que quedan en la caché temporal;</li>
+  <li>un registro técnico para diagnosticar fallos, que puede incluir títulos, artistas, rutas de archivos y nombres de tus dispositivos. No se envía a nadie: solo sale de tu PC si tú lo compartes.</li>
+</ul>
+<p>Las contraseñas, los tokens y las claves que escribes para Moon Cloud, Last.fm o DeepL se guardan en el Administrador de credenciales de Windows.</p>
+<p>Quien desarrolla la app no recibe nada de esto.</p>
+
+<h2>3. Datos que salen de tu PC</h2>
+
+<h3>3.1 Información en línea</h3>
+<p>Está activada por defecto y se apaga en Ajustes › Información en línea. Apagada, la app deja de buscar sola en estos servicios y tampoco pide letras ni traducciones. Quedan dos excepciones que decides tú: si pulsas «Buscar en línea» al editar una portada, se consultan MusicBrainz, Cover Art Archive y Deezer; y si guardas una clave de Last.fm o DeepL, se comprueba con ese servicio.</p>
+<p>Las conexiones van cifradas (HTTPS). La app se identifica como «MoonPlayer», con su número de versión y un enlace a su página pública. A lrc.red puede enviarle también un correo de contacto de quien desarrolla la app, porque ese servicio lo pide; nunca el tuyo. No envía tu nombre, ningún identificador tuyo o de tu PC, ni el audio.</p>
+<div class="tabla">
+<table>
+  <tr><th>Servicio</th><th>Qué recibe</th><th>Para qué</th></tr>
+  <tr><td><a href="https://musicbrainz.org">MusicBrainz</a></td><td>Título del álbum, artista, código de barras si lo tiene y títulos de canciones</td><td>Identificar la edición, los créditos y las fechas</td></tr>
+  <tr><td><a href="https://coverartarchive.org">Cover Art Archive</a></td><td>El identificador público de la edición en MusicBrainz</td><td>Descargar la portada</td></tr>
+  <tr><td>Wikidata, Wikipedia y Wikimedia Commons</td><td>Nombre del artista o del álbum e idioma de la app</td><td>Fotos de artista, biografías y textos de álbumes</td></tr>
+  <tr><td><a href="https://www.deezer.com">Deezer</a></td><td>Nombre del artista, título del álbum y, a veces, el título de una canción</td><td>Fotos y portadas que falten y la lista «Más populares»</td></tr>
+  <tr><td><a href="https://www.last.fm">Last.fm</a>, solo si la app trae su clave o pones la tuya</td><td>Nombre del artista, título del álbum, idioma de la app y la clave</td><td>Textos que no tenga Wikipedia y el orden de «Más populares». No registra lo que escuchas</td></tr>
+  <tr><td><a href="https://lrclib.net">LRCLIB</a></td><td>Artista, título, álbum y duración de la canción</td><td>Buscar la letra</td></tr>
+  <tr><td><a href="https://lrc.red">lrc.red</a>, solo si lo activas</td><td>Artista y título de la canción, y el código público (ISRC) de la letra encontrada</td><td>Letras palabra por palabra</td></tr>
+</table>
+</div>
+<p>Como en cualquier conexión a internet, estos servicios ven tu dirección IP. Cada uno aplica su propia política: <a href="https://metabrainz.org/privacy">MetaBrainz</a>, <a href="https://archive.org/about/terms.php">Internet Archive</a>, <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Wikimedia</a>, <a href="https://www.deezer.com/legal/personal-datas">Deezer</a> y <a href="https://www.last.fm/legal/privacy">Last.fm</a>.</p>
+
+<h3>3.2 Traducción de letras con DeepL</h3>
+<p>Es opcional y solo funciona si pones tu propia clave de DeepL. Con la traducción activada, la app envía a DeepL el texto de la letra, el idioma de destino y tu clave. También envía la clave para comprobarla y ver cuánto te queda de tu cuota. DeepL trata esos datos según <a href="https://www.deepl.com/privacy">su política de privacidad</a> y las condiciones de tu cuenta.</p>
+
+<h3>3.3 Sincronización entre tus dispositivos</h3>
+<p>Mientras la pantalla Sincronizar está abierta, la app se anuncia en tu red local con el nombre de tu PC para que tus otros dispositivos la encuentren. Para emparejarlos hace falta un código. Las canciones y playlists se copian directamente entre ellos, cifradas (TLS) y sin pasar por internet. También puedes copiarlas por cable USB.</p>
+
+<h3>3.4 Moon Cloud: tu servidor o NAS</h3>
+<p>Es opcional: no se conecta a nada hasta que añades un servidor. Puede ser Subsonic u OpenSubsonic (como Navidrome), Jellyfin, WebDAV (como Nextcloud), una carpeta compartida SMB o una dirección HTTP(S). La app se conecta directamente al servidor que escribes, sin pasar por servidores de quien la desarrolla.</p>
+<ul>
+  <li><strong>Qué recibe tu servidor:</strong> tus datos de acceso (usuario y contraseña, token o clave de API), el nombre y la versión de la app, tu dirección IP y las peticiones necesarias para ver tu música, reproducirla o descargarla. Jellyfin recibe además un identificador aleatorio de esa conexión. El servidor puede registrar esas peticiones.</li>
+  <li><strong>Solo lectura:</strong> la app no sube, cambia ni borra nada en tu servidor.</li>
+  <li><strong>Cifrado:</strong> depende de cómo esté configurado tu servidor. Con una dirección HTTPS, la conexión va cifrada. Con HTTP, y con SMB si tu servidor no usa cifrado, otras personas en la misma red o en el camino podrían ver la música y, según el tipo de servidor, tus datos de acceso. Si activas «Permitir certificado TLS autofirmado», la app no comprueba la identidad del servidor. Fuera de tu red, usa HTTPS o una VPN.</li>
+  <li><strong>Listas M3U:</strong> si añades una lista que apunta a otros servidores, la app se conecta también a ellos para esas canciones, pero no les envía tus datos de acceso.</li>
+  <li><strong>Información en línea:</strong> los álbumes y canciones de tu servidor se completan como los demás, así que sus títulos y artistas también se consultan en los servicios de la sección 3.1. Los archivos, no.</li>
+  <li><strong>Borrado:</strong> al quitar un servidor se borran de tu PC sus datos de acceso, la lista de su música y sus descargas. La caché temporal se borra con «Vaciar caché temporal»; también se borran solas las canciones más antiguas cuando supera su límite.</li>
+</ul>
+<p>Si el servidor es de otra persona o de una empresa, lo que registre se rige por su política de privacidad.</p>
+
+<h3>3.5 Moon Connect: escuchar en otro dispositivo tuyo</h3>
+<p>Moon Connect reproduce en un dispositivo con Moon Player la música que está en otro. Solo funciona entre dispositivos que emparejaste con un código en Sincronizar. Va directamente de uno a otro, cifrado (TLS), sin pasar por servidores de nadie.</p>
+<ul>
+  <li><strong>Para encontrarse:</strong> al abrir el menú de salida de audio, la app los busca en tu red local. Solo si activas «Disponible en la red», tu PC se anuncia en ella con su nombre, un identificador de Moon Player y el tipo de aparato. Cualquiera en esa red puede ver el anuncio, pero solo los emparejados pueden conectarse. Sigue activado, también al volver a abrir la app, hasta que lo apagas.</li>
+  <li><strong>Qué se envía:</strong> la canción, su portada, su letra, sus datos (título, artista, álbum, duración y formato) y las órdenes de reproducción. El dispositivo que suena responde con su estado, su volumen y la salida de audio que usa.</li>
+  <li><strong>Qué se guarda:</strong> el dispositivo que recibe no guarda las canciones; las portadas quedan solo como archivos temporales.</li>
+</ul>
+
+<h3>3.6 Altavoces y televisores con Google Cast</h3>
+<p>Cuando abres el menú de Cast, la app busca dispositivos compatibles en tu red local. Si eliges uno, le entrega la canción, su portada, sus datos y, si la hay, la letra. Esa transferencia no sale de tu red, pero va sin cifrar (HTTP), con una dirección aleatoria para cada archivo. El dispositivo sigue las políticas de su fabricante y de Google.</p>
+
+<h3>3.7 Windows y otras apps</h3>
+<p>La app anuncia a Windows la canción que suena (título, artista, álbum, portada y posición) para mostrarla en los controles multimedia. Otros programas de tu PC, por ejemplo un «scrobbler» de Last.fm, pueden leerla y enviarla según sus propias políticas. Moon Player no registra en Last.fm lo que escuchas.</p>
+
+<h3>3.8 Microsoft Edge WebView2 y SmartScreen</h3>
+<p>La app dibuja su ventana con Microsoft Edge WebView2, que <a href="https://learn.microsoft.com/microsoft-edge/webview2/concepts/data-privacy">envía a Microsoft</a> datos de uso y rendimiento del componente y, si falla, un informe del fallo. Puedes limitar los datos opcionales en Configuración de Windows › Privacidad y seguridad › Diagnóstico y comentarios. Microsoft recoge los obligatorios en cualquier caso.</p>
+<p>WebView2 incluye Microsoft Defender SmartScreen, que recopila y envía información del usuario a Microsoft según la Declaración de privacidad de Microsoft. Quien desarrolla la app no recibe esos datos.</p>
+
+<h3>3.9 Descarga y actualizaciones</h3>
+<p>El instalador y las versiones nuevas se descargan de GitHub. Al arrancar, y cuando pulsas «Buscar actualizaciones», la app pregunta a GitHub cuál es la última versión. Solo la descarga e instala si tú lo pides. GitHub ve tu dirección IP y aplica <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">su política de privacidad</a>. Quien desarrolla la app solo ve cuántas veces se descargó cada archivo, no quién lo hizo.</p>
+
+<h2>4. Acceso a tu PC</h2>
+<ul>
+  <li><strong>Archivos:</strong> la app lee las carpetas de música que añades y los archivos que abres con ella. Solo cambia o borra archivos de música cuando tú lo pides, por ejemplo al editar etiquetas, eliminar canciones o recibir una sincronización.</li>
+  <li><strong>Red:</strong> usa internet para lo descrito en 3.1, 3.2, 3.4 y 3.9, y la red local para sincronizar, Moon Cloud, Moon Connect y Cast. La primera vez, el Firewall de Windows puede preguntarte si permites la conexión en tu red.</li>
+  <li><strong>Dispositivos:</strong> usa tus salidas de audio y, si sincronizas por cable, el teléfono o reproductor que conectes.</li>
+</ul>
+<p>La app no usa tu ubicación, contactos, cámara, micrófono ni calendario.</p>
+
+<h2>5. Lo que la app no hace</h2>
+<ul>
+  <li>No muestra anuncios.</li>
+  <li>No incluye analíticas ni rastreadores propios.</li>
+  <li>No vende ni alquila datos.</li>
+  <li>No pide crear una cuenta. El usuario y la contraseña de Moon Cloud son los de tu propio servidor.</li>
+</ul>
+
+<h2>6. Conservación y borrado</h2>
+<p>Tus datos permanecen en tu PC hasta que los borras. Desinstalar la app no elimina la biblioteca, las playlists, los ajustes ni lo descargado: para borrarlos, elimina la carpeta MoonPlayer dentro de %LOCALAPPDATA%. Tus archivos de música no se tocan.</p>
+<p>Antes de desinstalar, quita en la app tus servidores de Moon Cloud y tus claves de Last.fm o DeepL, o bórralos después desde el Administrador de credenciales de Windows.</p>
+<p>Quien desarrolla la app no conserva datos tuyos. Los servicios de la sección 3 conservan lo que reciben según sus propias políticas.</p>
+
+<h2>7. Niñas y niños</h2>
+<p>La app no está dirigida a menores de 13 años y no recoge a sabiendas datos de menores.</p>
+
+<h2>8. Tus derechos</h2>
+<p>Según donde vivas, puedes tener derecho a acceder, corregir, borrar u oponerte al tratamiento de tus datos. Como están en tu PC, puedes ejercer la mayoría de esos derechos en la propia app o ante cada servicio de la sección 3. Para cualquier duda, escribe al correo de contacto.</p>
+
+<h2>9. Cambios</h2>
+<p>Si esta política cambia, se publicará aquí con una nueva fecha. Los cambios importantes, como un servicio nuevo que reciba datos, se avisarán también dentro de la app.</p>
+
+<h2>10. Contacto</h2>
+<p>Sara Artemisa · <a href="mailto:artemisabonitars@gmail.com">artemisabonitars@gmail.com</a></p>
+</section>
+
+<section id="en" lang="en">
+<h1>Moon Player for Windows Privacy Policy</h1>
+<p class="muted">Last updated: December 26, 2026</p>
+<nav class="lang"><a href="#es">Español</a> · <strong>English</strong></nav>
+<div class="resumen">
+<p><strong>In short</strong></p>
+<ul>
+  <li>Moon Player plays the music you already have on your PC. It has no accounts, no ads and no analytics of its own, and its developer runs no servers that receive your data.</li>
+  <li>Your library, playlists, settings and statistics are stored on your PC.</li>
+  <li>To fill in covers, photos, texts, credits and lyrics, the app queries public services with the details of your albums and songs. You can turn this off in Settings › Online information.</li>
+  <li>Your music is never uploaded to the internet. It only goes to another device when you ask: when you sync, use Moon Connect, or cast to a speaker or TV. If you connect your own server or NAS with Moon Cloud, the app talks to it directly.</li>
+  <li>The app window uses Microsoft Edge WebView2, a Microsoft component that may send Microsoft technical data.</li>
+</ul>
+</div>
+
+<h2>1. Who is responsible</h2>
+<p>Moon Player for Windows (“the app”) is developed by Sara Artemisa. For any question about this policy, write to <a href="mailto:artemisabonitars@gmail.com">artemisabonitars@gmail.com</a>.</p>
+
+<h2>2. Data that stays on your PC</h2>
+<p>The app stores the following under your Windows user account:</p>
+<ul>
+  <li>your library: paths of your music folders, song tags, covers and audio fingerprints (a digest of the audio used to avoid duplicate songs when syncing);</li>
+  <li>your playlists, queue, your own tags, and play history and statistics;</li>
+  <li>settings, equalizer and audio profiles;</li>
+  <li>what it downloads from the internet: covers, artist and album photos and texts, credits, lyrics and translations;</li>
+  <li>devices paired for syncing and Moon Connect; the servers you add in Moon Cloud (address, user name and options), the list of their music, and the songs you download or that remain in the temporary cache;</li>
+  <li>a technical log for diagnosing problems, which may include titles, artists, file paths and the names of your devices. It is not sent to anyone: it only leaves your PC if you share it.</li>
+</ul>
+<p>The passwords, tokens and keys you enter for Moon Cloud, Last.fm or DeepL are stored in Windows Credential Manager.</p>
+<p>The developer receives none of this.</p>
+
+<h2>3. Data that leaves your PC</h2>
+
+<h3>3.1 Online information</h3>
+<p>On by default. Turn it off in Settings › Online information. When it is off, the app stops looking things up in these services on its own, and does not request lyrics or translations. There are two exceptions, both up to you: if you click “Search online” when editing a cover, MusicBrainz, Cover Art Archive and Deezer are queried; and if you save a Last.fm or DeepL key, it is checked with that service.</p>
+<p>Connections are encrypted (HTTPS). The app identifies itself as “MoonPlayer”, with its version number and a link to its public page. It may also send lrc.red a contact email of the app's developer, because that service asks for one; never yours. It does not send your name, any identifier of you or your PC, or your audio.</p>
+<div class="tabla">
+<table>
+  <tr><th>Service</th><th>What it receives</th><th>Why</th></tr>
+  <tr><td><a href="https://musicbrainz.org">MusicBrainz</a></td><td>Album title, artist, barcode if present, and song titles</td><td>Identify the edition, credits and dates</td></tr>
+  <tr><td><a href="https://coverartarchive.org">Cover Art Archive</a></td><td>The public MusicBrainz ID of the edition</td><td>Download the cover</td></tr>
+  <tr><td>Wikidata, Wikipedia and Wikimedia Commons</td><td>Artist or album name and the app language</td><td>Artist photos, biographies and album texts</td></tr>
+  <tr><td><a href="https://www.deezer.com">Deezer</a></td><td>Artist name, album title and sometimes the title of a song</td><td>Missing photos and covers, and the “Most popular” list</td></tr>
+  <tr><td><a href="https://www.last.fm">Last.fm</a>, only if the app ships with its key or you add yours</td><td>Artist name, album title, app language and the key</td><td>Texts that Wikipedia lacks and the order of “Most popular”. It does not record what you listen to</td></tr>
+  <tr><td><a href="https://lrclib.net">LRCLIB</a></td><td>Artist, title, album and duration of the song</td><td>Find the lyrics</td></tr>
+  <tr><td><a href="https://lrc.red">lrc.red</a>, only if you turn it on</td><td>Artist and title of the song, and the public code (ISRC) of the lyrics found</td><td>Word-by-word lyrics</td></tr>
+</table>
+</div>
+<p>As with any internet connection, these services see your IP address. Each applies its own policy: <a href="https://metabrainz.org/privacy">MetaBrainz</a>, <a href="https://archive.org/about/terms.php">Internet Archive</a>, <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Wikimedia</a>, <a href="https://www.deezer.com/legal/personal-datas">Deezer</a> and <a href="https://www.last.fm/legal/privacy">Last.fm</a>.</p>
+
+<h3>3.2 Lyrics translation with DeepL</h3>
+<p>Optional, and it only works if you add your own DeepL key. With translation turned on, the app sends DeepL the lyrics text, the target language and your key. It also sends the key to check it and to see how much of your quota is left. DeepL handles this data under <a href="https://www.deepl.com/privacy">its privacy policy</a> and the terms of your account.</p>
+
+<h3>3.3 Syncing between your devices</h3>
+<p>While the Sync screen is open, the app announces itself on your local network with your PC's name so your other devices can find it. Pairing them requires a code. Songs and playlists are copied directly between them, encrypted (TLS) and without going through the internet. You can also copy them over a USB cable.</p>
+
+<h3>3.4 Moon Cloud: your server or NAS</h3>
+<p>Optional: it connects to nothing until you add a server. It can be Subsonic or OpenSubsonic (such as Navidrome), Jellyfin, WebDAV (such as Nextcloud), an SMB shared folder or an HTTP(S) address. The app connects directly to the server you enter, without going through any server of the developer.</p>
+<ul>
+  <li><strong>What your server receives:</strong> your sign-in details (user name and password, token or API key), the app's name and version, your IP address, and the requests needed to browse, play or download your music. Jellyfin also receives a random identifier for that connection. The server may log those requests.</li>
+  <li><strong>Read-only:</strong> the app does not upload, change or delete anything on your server.</li>
+  <li><strong>Encryption:</strong> it depends on how your server is set up. With an HTTPS address, the connection is encrypted. With HTTP, and with SMB if your server does not use encryption, other people on the same network or along the way could see the music and, depending on the type of server, your sign-in details. If you turn on “Allow self-signed TLS certificate”, the app does not verify the server's identity. Outside your network, use HTTPS or a VPN.</li>
+  <li><strong>M3U lists:</strong> if you add a list that points to other servers, the app also connects to them for those songs, but does not send them your sign-in details.</li>
+  <li><strong>Online information:</strong> the albums and songs on your server are completed like any others, so their titles and artists are also looked up in the services in section 3.1. The files are not sent.</li>
+  <li><strong>Deletion:</strong> removing a server deletes its sign-in details, its music list and its downloads from your PC. The temporary cache is deleted with “Clear temporary cache”; the oldest songs in it are also deleted automatically when it goes over its limit.</li>
+</ul>
+<p>If the server belongs to someone else or to a company, whatever it logs is covered by their privacy policy.</p>
+
+<h3>3.5 Moon Connect: listening on another of your devices</h3>
+<p>Moon Connect plays the music stored on one device on another device running Moon Player. It only works between devices you paired with a code in Sync. It goes directly from one to the other, encrypted (TLS), without going through anyone's servers.</p>
+<ul>
+  <li><strong>Finding each other:</strong> when you open the audio output menu, the app looks for them on your local network. Only if you turn on “Available on network”, your PC announces itself there with its name, a Moon Player identifier and the type of device. Anyone on that network can see the announcement, but only paired devices can connect. It stays on, including when you reopen the app, until you turn it off.</li>
+  <li><strong>What is sent:</strong> the song, its cover, its lyrics, its details (title, artist, album, duration and format) and the playback commands. The device that plays replies with its status, its volume and the audio output it uses.</li>
+  <li><strong>What is stored:</strong> the receiving device does not store the songs; covers are kept only as temporary files.</li>
+</ul>
+
+<h3>3.6 Google Cast speakers and TVs</h3>
+<p>When you open the Cast menu, the app looks for compatible devices on your local network. If you pick one, it sends it the song, its cover, its details and, if available, the lyrics. This transfer stays on your network but is not encrypted (HTTP), with a random address for each file. The device follows the policies of its manufacturer and Google.</p>
+
+<h3>3.7 Windows and other apps</h3>
+<p>The app tells Windows what is playing (title, artist, album, cover and position) so it can be shown in the media controls. Other programs on your PC, such as a Last.fm “scrobbler”, can read it and send it under their own policies. Moon Player does not record what you listen to on Last.fm.</p>
+
+<h3>3.8 Microsoft Edge WebView2 and SmartScreen</h3>
+<p>The app draws its window with Microsoft Edge WebView2, which <a href="https://learn.microsoft.com/microsoft-edge/webview2/concepts/data-privacy">sends Microsoft</a> usage and performance data about the component and, if it crashes, a crash report. You can limit optional data in Windows Settings › Privacy &amp; security › Diagnostics &amp; feedback. Microsoft collects required data in any case.</p>
+<p>WebView2 includes Microsoft Defender SmartScreen, which collects and sends user information to Microsoft under the Microsoft Privacy Statement. The developer does not receive that data.</p>
+
+<h3>3.9 Download and updates</h3>
+<p>The installer and new versions are downloaded from GitHub. On startup, and when you click “Check for updates”, the app asks GitHub which version is the latest. It only downloads and installs it if you ask. GitHub sees your IP address and applies <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">its privacy policy</a>. The developer only sees how many times each file was downloaded, not who downloaded it.</p>
+
+<h2>4. Access to your PC</h2>
+<ul>
+  <li><strong>Files:</strong> the app reads the music folders you add and the files you open with it. It only changes or deletes music files when you ask, for example when you edit tags, delete songs or receive a sync.</li>
+  <li><strong>Network:</strong> it uses the internet for what is described in 3.1, 3.2, 3.4 and 3.9, and the local network for syncing, Moon Cloud, Moon Connect and Cast. The first time, Windows Firewall may ask whether you allow the connection on your network.</li>
+  <li><strong>Devices:</strong> it uses your audio outputs and, if you sync by cable, the phone or player you connect.</li>
+</ul>
+<p>The app does not use your location, contacts, camera, microphone or calendar.</p>
+
+<h2>5. What the app does not do</h2>
+<ul>
+  <li>No ads.</li>
+  <li>No analytics or trackers of its own.</li>
+  <li>No selling or renting of data.</li>
+  <li>No account required. The user name and password in Moon Cloud are those of your own server.</li>
+</ul>
+
+<h2>6. Retention and deletion</h2>
+<p>Your data stays on your PC until you delete it. Uninstalling the app does not remove the library, playlists, settings or downloaded content: to delete them, remove the MoonPlayer folder inside %LOCALAPPDATA%. Your music files are not touched.</p>
+<p>Before uninstalling, remove your Moon Cloud servers and your Last.fm or DeepL keys in the app, or delete them afterwards in Windows Credential Manager.</p>
+<p>The developer keeps no data about you. The services in section 3 keep what they receive under their own policies.</p>
+
+<h2>7. Children</h2>
+<p>The app is not directed at children under 13 and does not knowingly collect data from them.</p>
+
+<h2>8. Your rights</h2>
+<p>Depending on where you live, you may have the right to access, correct, delete or object to the processing of your data. Because it is on your PC, you can exercise most of these rights in the app itself or with each service in section 3. For any question, write to the contact email.</p>
+
+<h2>9. Changes</h2>
+<p>If this policy changes, the new version will be posted here with a new date. Important changes, such as a new service receiving data, will also be announced in the app.</p>
+
+<h2>10. Contact</h2>
+<p>Sara Artemisa · <a href="mailto:artemisabonitars@gmail.com">artemisabonitars@gmail.com</a></p>
+</section>
+
+</main>
+</body>
+</html>
