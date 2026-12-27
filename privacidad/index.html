@@ -35,7 +35,7 @@
 
 <section id="es" lang="es">
 <h1>Política de privacidad de Moon Player para Windows</h1>
-<p class="muted">Última actualización: 26 de diciembre de 2026</p>
+<p class="muted">Última actualización: 27 de diciembre de 2026</p>
 <nav class="lang"><strong>Español</strong> · <a href="#en">English</a></nav>
 <div class="resumen">
 <p><strong>En pocas palabras</strong></p>
@@ -92,8 +92,9 @@
 <h3>3.4 Moon Cloud: tu servidor o NAS</h3>
 <p>Es opcional: no se conecta a nada hasta que añades un servidor. Puede ser Subsonic u OpenSubsonic (como Navidrome), Jellyfin, WebDAV (como Nextcloud), una carpeta compartida SMB o una dirección HTTP(S). La app se conecta directamente al servidor que escribes, sin pasar por servidores de quien la desarrolla.</p>
 <ul>
-  <li><strong>Qué recibe tu servidor:</strong> tus datos de acceso (usuario y contraseña, token o clave de API), el nombre y la versión de la app, tu dirección IP y las peticiones necesarias para ver tu música, reproducirla o descargarla. Jellyfin recibe además un identificador aleatorio de esa conexión. El servidor puede registrar esas peticiones.</li>
+  <li><strong>Qué recibe tu servidor:</strong> tus datos de acceso (usuario y contraseña, token o clave de API), el nombre y la versión de la app, tu dirección IP y las peticiones necesarias para ver tu música, reproducirla, descargarla o analizarla para Moon Mix. Jellyfin recibe además un identificador aleatorio de esa conexión. El servidor puede registrar esas peticiones.</li>
   <li><strong>Solo lectura:</strong> la app no sube, cambia ni borra nada en tu servidor.</li>
+  <li><strong>Moon Mix:</strong> si activas Moon Mix en una playlist con canciones de tu servidor, la app las baja a la caché temporal para analizar su ritmo en tu PC. El análisis se queda en tu PC.</li>
   <li><strong>Cifrado:</strong> depende de cómo esté configurado tu servidor. Con una dirección HTTPS, la conexión va cifrada. Con HTTP, y con SMB si tu servidor no usa cifrado, otras personas en la misma red o en el camino podrían ver la música y, según el tipo de servidor, tus datos de acceso. Si activas «Permitir certificado TLS autofirmado», la app no comprueba la identidad del servidor. Fuera de tu red, usa HTTPS o una VPN.</li>
   <li><strong>Listas M3U:</strong> si añades una lista que apunta a otros servidores, la app se conecta también a ellos para esas canciones, pero no les envía tus datos de acceso.</li>
   <li><strong>Información en línea:</strong> los álbumes y canciones de tu servidor se completan como los demás, así que sus títulos y artistas también se consultan en los servicios de la sección 3.1. Los archivos, no.</li>
@@ -158,7 +159,7 @@
 
 <section id="en" lang="en">
 <h1>Moon Player for Windows Privacy Policy</h1>
-<p class="muted">Last updated: December 26, 2026</p>
+<p class="muted">Last updated: December 27, 2026</p>
 <nav class="lang"><a href="#es">Español</a> · <strong>English</strong></nav>
 <div class="resumen">
 <p><strong>In short</strong></p>
@@ -215,8 +216,9 @@
 <h3>3.4 Moon Cloud: your server or NAS</h3>
 <p>Optional: it connects to nothing until you add a server. It can be Subsonic or OpenSubsonic (such as Navidrome), Jellyfin, WebDAV (such as Nextcloud), an SMB shared folder or an HTTP(S) address. The app connects directly to the server you enter, without going through any server of the developer.</p>
 <ul>
-  <li><strong>What your server receives:</strong> your sign-in details (user name and password, token or API key), the app's name and version, your IP address, and the requests needed to browse, play or download your music. Jellyfin also receives a random identifier for that connection. The server may log those requests.</li>
+  <li><strong>What your server receives:</strong> your sign-in details (user name and password, token or API key), the app's name and version, your IP address, and the requests needed to browse, play, download or analyse your music for Moon Mix. Jellyfin also receives a random identifier for that connection. The server may log those requests.</li>
   <li><strong>Read-only:</strong> the app does not upload, change or delete anything on your server.</li>
+  <li><strong>Moon Mix:</strong> if you turn on Moon Mix for a playlist that has songs from your server, the app downloads them to the temporary cache to analyse their rhythm on your PC. The analysis stays on your PC.</li>
   <li><strong>Encryption:</strong> it depends on how your server is set up. With an HTTPS address, the connection is encrypted. With HTTP, and with SMB if your server does not use encryption, other people on the same network or along the way could see the music and, depending on the type of server, your sign-in details. If you turn on “Allow self-signed TLS certificate”, the app does not verify the server's identity. Outside your network, use HTTPS or a VPN.</li>
   <li><strong>M3U lists:</strong> if you add a list that points to other servers, the app also connects to them for those songs, but does not send them your sign-in details.</li>
   <li><strong>Online information:</strong> the albums and songs on your server are completed like any others, so their titles and artists are also looked up in the services in section 3.1. The files are not sent.</li>
