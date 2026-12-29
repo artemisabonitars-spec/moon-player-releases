@@ -1,0 +1,28 @@
+name: Catálogo de audífonos
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar OPRA y convertirlo
+        run: |
+          curl -fsSL --retry 3 -o /tmp/opra.jsonl https://raw.githubusercontent.com/opra-project/OPRA/main/dist/database_v1.jsonl
+          python3 -m unittest discover -s audifonos
+          python3 audifonos/generar.py /tmp/opra.jsonl audifonos/v1.json
+      - name: Publicar si cambió
+        run: |
+          git diff --quiet -- audifonos/v1.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Catálogo de audífonos al día con OPRA" -- audifonos/v1.json
+          git push
