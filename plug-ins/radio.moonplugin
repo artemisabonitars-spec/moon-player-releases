@@ -2,7 +2,7 @@
 {
   "id": "moon.radio",
   "name": "Radio",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Moon",
   "description": "Emisoras de radio de todo el mundo, con las que emiten sin pérdida primero.",
   "api": 1,
@@ -49,6 +49,8 @@ const GENRES = [
 ];
 /** «all» reparte entre todos los servidores; los otros quedan por si falla. */
 const SERVERS = ["all", "de1", "fi1"];
+/** Radio Paradise, fuera hasta que contesten al correo de permiso (Sara, 2026-12-31). Con `true` vuelve entera. */
+const PARADISE = false;
 /** Lo que sabe tocar Moon Player en directo. */
 const CODECS = ["FLAC", "MP3", "AAC", "AAC+", "OGG"];
 /** Moon Player admite hasta 16 384 caracteres guardados. */
@@ -65,6 +67,7 @@ let view = { items: [] };
 const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 const lossless = (s) => s.codec === "FLAC";
 const paradise = () =>
+  !PARADISE ? [] :
   [["", "flacm"], [" Mellow", "mellow-flacm"], [" Rock", "rock-flacm"], [" Global", "global-flacm"]].map(([name, path], i) => ({
     id: `paradise-${i}`,
     name: `Radio Paradise${name}`,
@@ -78,6 +81,7 @@ const imageOf = (s) => (/^https?:/i.test(s.favicon ?? "") && s.favicon.length <=
 
 /** Emisoras que no admiten apps ajenas: SomaFM lo prohíbe y Sveriges Radio pide permiso escrito. */
 const forbidden = (s) =>
+  (!PARADISE && /radio\s?paradise/i.test(`${s.name} ${s.homepage} ${s.url} ${s.url_resolved}`)) ||
   /soma\s?\.?fm|sveriges\s?radio|\bsr\.se\b/i.test(`${s.name} ${s.homepage} ${s.url} ${s.url_resolved}`) || (s.countrycode === "SE" && /^sr\b/i.test(s.name));
 
 const countryName = (code) => {
@@ -136,7 +140,8 @@ function show(changes) {
     message: view.message,
     back: view.back,
     tilesTitle: t.favorites,
-    tiles: favorites.map(row),
+    // Las que ya no se pueden enseñar se guardan igual, por si vuelven.
+    tiles: favorites.filter((f) => !forbidden({ name: f.name, url: f.play })).map(row),
     filters: ["lossless", "all", "genre", "country"].map((id) => ({ id, title: t[id], on: view.filter === id })),
     items: view.rows ?? stations.map(row),
   });
