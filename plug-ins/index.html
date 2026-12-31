@@ -45,7 +45,7 @@
 <p><strong>En pocas palabras</strong></p>
 <ul>
   <li>Un plug-in es un solo archivo de texto que termina en <code>.moonplugin</code>: una ficha y, detrás, JavaScript. No hay que compilar ni instalar nada.</li>
-  <li>Puede ser un visualizador, que dibuja encima de la portada, o un servicio, con una página propia para buscar y ver listas.</li>
+  <li>Puede ser un visualizador, que dibuja encima de la portada, o un servicio, con una página propia para buscar, ver listas y ofrecer emisoras de radio.</li>
   <li>Corren aislados: sin ver tus archivos, sin poder cambiar el sonido y con internet solo en los sitios que declaren.</li>
 </ul>
 </div>
@@ -84,7 +84,8 @@ onmessage = ({ data }) =&gt; {
 <p>Para probar un cambio, guarda el archivo y agrégalo otra vez: reemplaza al anterior.</p>
 <p>El visualizador que trae Moon Player está hecho igual. <a href="espectro.moonplugin" download>Descarga su código</a> y úsalo como base (licencia MIT). Cambia su <code>id</code>, porque los que empiezan por <code>moon.</code> están reservados.</p>
 <p>Para un servicio, <a href="catalogo.moonplugin" download>descarga este ejemplo</a>, que busca conciertos en Internet Archive. Al agregarlo, ábrelo desde <strong>Plug-ins</strong>.</p>
-<p>Reproducir música desde un plug-in todavía no se puede.</p>
+<p>El plug-in de emisoras de Moon Player usa todo lo de las listas: <a href="radio.moonplugin" download>descarga su código</a>.</p>
+<p>Reproducir canciones desde un plug-in todavía no se puede; emisoras, sí.</p>
 
 <h2>2. La ficha</h2>
 <p>El archivo tiene que empezar por <code>/* moon-plugin</code>, con la ficha en JSON dentro de ese comentario. Puede pesar hasta 1 MB. Las imágenes y los datos van dentro del propio código.</p>
@@ -109,6 +110,7 @@ onmessage = ({ data }) =&gt; {
   <tr><td><code>spectrum</code></td><td>El espectro y el pico de cada lado. Hace falta para aparecer como visualizador.</td></tr>
   <tr><td><code>page</code></td><td>Una página propia, que se abre desde Plug-ins.</td></tr>
   <tr><td><code>net:api.ejemplo.com</code></td><td>Conectarse a ese sitio, por https. <code>net:*.ejemplo.com</code> vale para sus subdominios. Hasta 10.</td></tr>
+  <tr><td><code>play:radio</code></td><td>Ofrecer emisoras de radio en su página. Suenan solo cuando la persona las pulsa.</td></tr>
   <tr><td><code>nowPlaying</code></td><td>Qué canción suena.</td></tr>
   <tr><td><code>control</code></td><td>Pausar, seguir y cambiar de canción.</td></tr>
   <tr><td><code>storage</code></td><td>Guardar ajustes propios.</td></tr>
@@ -120,12 +122,14 @@ onmessage = ({ data }) =&gt; {
 <div class="tabla">
 <table>
   <tr><th>Mensaje</th><th>Con</th><th>Cuándo</th></tr>
-  <tr><td><code>start</code></td><td><code>saved</code>: lo último que guardaste, o <code>null</code>. <code>settings</code>: lo que escribió la persona. En un visualizador, además <code>canvas</code> (un <code>OffscreenCanvas</code>), <code>width</code> y <code>height</code></td><td>Una vez, lo primero.</td></tr>
+  <tr><td><code>start</code></td><td><code>saved</code>: lo último que guardaste, o <code>null</code>. <code>settings</code>: lo que escribió la persona. <code>language</code>: el idioma de la app (<code>es</code>, <code>en</code> o <code>de</code>). En un visualizador, además <code>canvas</code> (un <code>OffscreenCanvas</code>), <code>width</code> y <code>height</code></td><td>Una vez, lo primero.</td></tr>
   <tr><td><code>size</code></td><td><code>width</code> y <code>height</code>, en píxeles reales</td><td>Al cambiar de tamaño.</td></tr>
   <tr><td><code>frame</code></td><td><code>bands</code>: 96 números de 0 a 1, de 25 Hz a 20 kHz en escala logarítmica. <code>levels</code>: pico izquierdo y derecho, de 0 a 1</td><td>Hasta 60 veces por segundo.</td></tr>
   <tr><td><code>track</code></td><td><code>track</code>: <code>title</code>, <code>artist</code>, <code>album</code>, <code>durationMs</code>, <code>color</code> (el de la portada), o <code>null</code></td><td>Con <code>nowPlaying</code>, al empezar y al cambiar de canción.</td></tr>
   <tr><td><code>search</code></td><td><code>text</code></td><td>Al buscar en su página.</td></tr>
   <tr><td><code>open</code></td><td><code>id</code> de la fila</td><td>Al pulsar una fila sin <code>url</code>.</td></tr>
+  <tr><td><code>filter</code></td><td><code>id</code> del filtro</td><td>Al pulsar un filtro.</td></tr>
+  <tr><td><code>favorite</code></td><td><code>id</code> de la fila</td><td>Al pulsar el corazón. El plug-in decide si pasa a ser favorita y manda la lista de nuevo.</td></tr>
   <tr><td><code>back</code></td><td></td><td>Al pulsar «Volver».</td></tr>
 </table>
 </div>
@@ -145,6 +149,25 @@ postMessage({ type: "save", value: { color: "rojo" } }); // hasta 16 000 caracte
   items: [{ id: "1", title: "Título", subtitle: "Artista", detail: "1998", url: "https://ejemplo.com/1" }],
 });</code></pre>
 <p>Una fila con <code>url</code> se abre en el navegador, si es de un sitio declarado. Sin <code>url</code>, te llega <code>open</code>. Hasta 500 filas y 300 caracteres por texto. El plug-in solo corre mientras su página está abierta, y se arranca de nuevo cuando la persona cambia sus datos de acceso.</p>
+
+<p>Además, si hacen falta:</p>
+<pre><code>postMessage({
+  type: "list",
+  filters: [{ id: "todas", title: "Todas", on: true }], // hasta 8 botones encima de la lista
+  tilesTitle: "Tus favoritas",
+  tiles: [], // filas como las de «items», en mosaico y encima; solo las que llevan «play»
+  items: [
+    {
+      id: "1",
+      title: "Nombre de la emisora",
+      subtitle: "Jazz · España",
+      detail: "FLAC",
+      play: "https://ejemplo.com/directo.flac", // con «play:radio»
+      favorite: false, // sin este campo no hay corazón
+    },
+  ],
+});</code></pre>
+<p><code>play</code> es la dirección del audio en directo (http o https, FLAC, MP3, AAC u Ogg Vorbis), no la de una lista <code>.m3u</code>, <code>.pls</code> ni HLS. Puede ser de un sitio sin declarar, pero no de la red local. Las demás emisoras de la lista quedan detrás, para pasar a ellas con «Siguiente».</p>
 
 <h3>Internet</h3>
 <p><code>fetch</code> no existe aquí. Usa <code>moon.fetch</code>, que hace la petición a través de Moon Player:</p>
@@ -172,7 +195,7 @@ if (res.ok) mostrar(res.json()); // también: res.status, res.headers y res.text
 <p><strong>In short</strong></p>
 <ul>
   <li>A plug-in is a single text file ending in <code>.moonplugin</code>: a header followed by JavaScript. There is nothing to compile or install.</li>
-  <li>It can be a visualizer, which draws on top of the cover, or a service, with its own page to search and browse lists.</li>
+  <li>It can be a visualizer, which draws on top of the cover, or a service, with its own page to search, browse lists and offer radio stations.</li>
   <li>They run isolated: they can’t see your files or change the sound, and they only reach the sites they declare.</li>
 </ul>
 </div>
@@ -211,7 +234,8 @@ onmessage = ({ data }) =&gt; {
 <p>To try a change, save the file and add it again: it replaces the previous one.</p>
 <p>The visualizer that comes with Moon Player is made the same way. <a href="espectro.moonplugin" download>Download its code</a> and use it as a starting point (MIT license). Change its <code>id</code>, because those starting with <code>moon.</code> are reserved.</p>
 <p>For a service, <a href="catalogo.moonplugin" download>download this example</a>, which searches concerts on the Internet Archive (its texts are in Spanish). Once added, open it from <strong>Plug-ins</strong>.</p>
-<p>Playing music from a plug-in is not possible yet.</p>
+<p>Moon Player’s radio plug-in uses everything lists can do: <a href="radio.moonplugin" download>download its code</a>.</p>
+<p>Playing songs from a plug-in is not possible yet; radio stations are.</p>
 
 <h2>2. The header</h2>
 <p>The file must start with <code>/* moon-plugin</code>, with the header as JSON inside that comment. It can be up to 1 MB. Images and data go inside the code itself.</p>
@@ -236,6 +260,7 @@ onmessage = ({ data }) =&gt; {
   <tr><td><code>spectrum</code></td><td>The spectrum and the peak of each side. Required to show up as a visualizer.</td></tr>
   <tr><td><code>page</code></td><td>Its own page, opened from Plug-ins.</td></tr>
   <tr><td><code>net:api.example.com</code></td><td>Connect to that site, over https. <code>net:*.example.com</code> covers its subdomains. Up to 10.</td></tr>
+  <tr><td><code>play:radio</code></td><td>Offer radio stations on its page. They only play when the person clicks them.</td></tr>
   <tr><td><code>nowPlaying</code></td><td>Which song is playing.</td></tr>
   <tr><td><code>control</code></td><td>Pause, resume and change songs.</td></tr>
   <tr><td><code>storage</code></td><td>Save its own settings.</td></tr>
@@ -247,12 +272,14 @@ onmessage = ({ data }) =&gt; {
 <div class="tabla">
 <table>
   <tr><th>Message</th><th>With</th><th>When</th></tr>
-  <tr><td><code>start</code></td><td><code>saved</code>: the last thing you saved, or <code>null</code>. <code>settings</code>: what the person typed. In a visualizer, also <code>canvas</code> (an <code>OffscreenCanvas</code>), <code>width</code> and <code>height</code></td><td>Once, first of all.</td></tr>
+  <tr><td><code>start</code></td><td><code>saved</code>: the last thing you saved, or <code>null</code>. <code>settings</code>: what the person typed. <code>language</code>: the app’s language (<code>es</code>, <code>en</code> or <code>de</code>). In a visualizer, also <code>canvas</code> (an <code>OffscreenCanvas</code>), <code>width</code> and <code>height</code></td><td>Once, first of all.</td></tr>
   <tr><td><code>size</code></td><td><code>width</code> and <code>height</code>, in real pixels</td><td>When the size changes.</td></tr>
   <tr><td><code>frame</code></td><td><code>bands</code>: 96 numbers from 0 to 1, from 25 Hz to 20 kHz on a logarithmic scale. <code>levels</code>: left and right peak, from 0 to 1</td><td>Up to 60 times per second.</td></tr>
   <tr><td><code>track</code></td><td><code>track</code>: <code>title</code>, <code>artist</code>, <code>album</code>, <code>durationMs</code>, <code>color</code> (the cover’s), or <code>null</code></td><td>With <code>nowPlaying</code>, at the start and when the song changes.</td></tr>
   <tr><td><code>search</code></td><td><code>text</code></td><td>When someone searches on its page.</td></tr>
   <tr><td><code>open</code></td><td><code>id</code> of the row</td><td>When a row without <code>url</code> is clicked.</td></tr>
+  <tr><td><code>filter</code></td><td><code>id</code> of the filter</td><td>When a filter is clicked.</td></tr>
+  <tr><td><code>favorite</code></td><td><code>id</code> of the row</td><td>When the heart is clicked. The plug-in decides whether it becomes a favorite and sends the list again.</td></tr>
   <tr><td><code>back</code></td><td></td><td>When “Back” is clicked.</td></tr>
 </table>
 </div>
@@ -272,6 +299,25 @@ postMessage({ type: "save", value: { color: "red" } }); // up to 16,000 characte
   items: [{ id: "1", title: "Title", subtitle: "Artist", detail: "1998", url: "https://example.com/1" }],
 });</code></pre>
 <p>A row with a <code>url</code> opens in the browser, if it belongs to a declared site. Without one, you receive <code>open</code>. Up to 500 rows and 300 characters per text. The plug-in only runs while its page is open, and restarts when the person changes their access details.</p>
+
+<p>Also, if you need them:</p>
+<pre><code>postMessage({
+  type: "list",
+  filters: [{ id: "all", title: "All", on: true }], // up to 8 buttons above the list
+  tilesTitle: "Your favorites",
+  tiles: [], // rows like those in "items", shown as tiles on top; only those with "play"
+  items: [
+    {
+      id: "1",
+      title: "Station name",
+      subtitle: "Jazz · Spain",
+      detail: "FLAC",
+      play: "https://example.com/live.flac", // with "play:radio"
+      favorite: false, // without this field there is no heart
+    },
+  ],
+});</code></pre>
+<p><code>play</code> is the address of the live audio (http or https, FLAC, MP3, AAC or Ogg Vorbis), not of a <code>.m3u</code>, <code>.pls</code> or HLS playlist. It can belong to an undeclared site, but not to the local network. The other stations in the list are queued behind it, so “Next” moves on to them.</p>
 
 <h3>Internet</h3>
 <p><code>fetch</code> doesn’t exist here. Use <code>moon.fetch</code>, which makes the request through Moon Player:</p>
