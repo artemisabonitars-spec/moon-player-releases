@@ -21,7 +21,7 @@ La app avisa cuando hay una versión nueva y se actualiza al pulsar **Instalar y
 
 Descárgala solo desde esta página o desde la [web de Moon](https://artemisabonitars-spec.github.io/moon-player-releases/). Aquí se publican los instaladores, no el código fuente.
 
-[Política de privacidad](https://artemisabonitars-spec.github.io/moon-player-releases/privacidad/#es)
+[Haz un plug-in](https://artemisabonitars-spec.github.io/moon-player-releases/plug-ins/#es) · [Política de privacidad](https://artemisabonitars-spec.github.io/moon-player-releases/privacidad/#es)
 
 ---
 
@@ -35,4 +35,4 @@ Requires 64-bit Windows 10 or 11, no administrator rights. If you see “Windows
 
 Only download it from this page or the [Moon website](https://artemisabonitars-spec.github.io/moon-player-releases/). This page hosts the installers, not the source code.
 
-[Privacy policy](https://artemisabonitars-spec.github.io/moon-player-releases/privacidad/#en)
+[Make a plug-in](https://artemisabonitars-spec.github.io/moon-player-releases/plug-ins/#en) · [Privacy policy](https://artemisabonitars-spec.github.io/moon-player-releases/privacidad/#en)
