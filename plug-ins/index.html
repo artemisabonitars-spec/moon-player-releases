@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moon Player · Haz un plug-in</title>
+<meta name="description" content="Guía para hacer plug-ins para Moon Player en Windows.">
+<link rel="icon" href="../favicon.svg">
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1c1a; --muted: #5d5a54; --line: #e3dfd6; --accent: #5b4bb7; --card: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121216; --fg: #ecebf0; --muted: #a6a4ad; --line: #2b2a33; --accent: #a99cff; --card: #1a1a20; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 4px; }
+  h2 { font-size: 1.25rem; margin: 2.2em 0 .5em; padding-top: .6em; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 1.6em 0 .4em; }
+  p, li { color: var(--fg); }
+  .muted { color: var(--muted); font-size: .95rem; }
+  a { color: var(--accent); }
+  nav.lang { margin: 8px 0 24px; font-size: .95rem; }
+  .resumen { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px; }
+  .tabla { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: .6em 0 1em; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  section + section { margin-top: 64px; }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+  code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+  pre code { font-size: 1em; }
+</style>
+</head>
+<body>
+<main>
+
+<section id="es" lang="es">
+<h1>Haz un plug-in para Moon Player</h1>
+<p class="muted">Para Moon Player en Windows. <a href="../">Volver a Moon</a></p>
+<nav class="lang"><strong>Español</strong> · <a href="#en">English</a></nav>
+<div class="resumen">
+<p><strong>En pocas palabras</strong></p>
+<ul>
+  <li>Un plug-in es un solo archivo de texto que termina en <code>.moonplugin</code>: una ficha y, detrás, JavaScript. No hay que compilar ni instalar nada.</li>
+  <li>Puede ser un visualizador, que dibuja encima de la portada, o un servicio, con una página propia para buscar, ver listas y ofrecer emisoras de radio.</li>
+  <li>Corren aislados: sin ver tus archivos, sin poder cambiar el sonido y con internet solo en los sitios que declaren.</li>
+</ul>
+</div>
+
+<h2>1. Tu primer plug-in</h2>
+<ol>
+  <li>Copia este código en un archivo de texto y guárdalo como <code>barras.moonplugin</code>.</li>
+  <li>En Moon Player abre <strong>Plug-ins → Agregar plug-in…</strong> y elige el archivo. Verás qué va a poder hacer antes de aceptarlo.</li>
+  <li>Pon música, abre «Reproduciendo ahora» y elige «Barras» debajo de la portada.</li>
+</ol>
+<pre><code>/* moon-plugin
+{
+  "id": "tu-nombre.barras",
+  "name": "Barras",
+  "version": "1.0.0",
+  "author": "Tu nombre",
+  "description": "Una barra por cada banda.",
+  "api": 1,
+  "permissions": ["spectrum"]
+}
+*/
+let ctx, w, h;
+
+onmessage = ({ data }) =&gt; {
+  if (data.type === "start") ctx = data.canvas.getContext("2d");
+  if (data.type === "start" || data.type === "size") {
+    w = ctx.canvas.width = data.width;
+    h = ctx.canvas.height = data.height;
+  }
+  if (data.type === "frame") {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "white";
+    data.bands.forEach((v, i) =&gt; ctx.fillRect((i * w) / 96, h - v * h, w / 96 - 1, v * h));
+  }
+};</code></pre>
+<p>Para probar un cambio, guarda el archivo y agrégalo otra vez: reemplaza al anterior.</p>
+<p>El visualizador que trae Moon Player está hecho igual. <a href="espectro.moonplugin" download>Descarga su código</a> y úsalo como base (licencia MIT). Cambia su <code>id</code>, porque los que empiezan por <code>moon.</code> están reservados.</p>
+<p>Para un servicio, <a href="catalogo.moonplugin" download>descarga este ejemplo</a>, que busca conciertos en Internet Archive. Al agregarlo, ábrelo desde <strong>Plug-ins</strong>.</p>
+<p>El plug-in de emisoras de Moon Player usa todo lo de las listas: <a href="radio.moonplugin" download>descarga su código</a>.</p>
+<p>Reproducir canciones desde un plug-in todavía no se puede; emisoras, sí.</p>
+
+<h2>2. La ficha</h2>
+<p>El archivo tiene que empezar por <code>/* moon-plugin</code>, con la ficha en JSON dentro de ese comentario. Puede pesar hasta 1 MB. Las imágenes y los datos van dentro del propio código.</p>
+<div class="tabla">
+<table>
+  <tr><th>Campo</th><th>Qué es</th></tr>
+  <tr><td><code>id</code></td><td>De 3 a 64 letras minúsculas sin acentos, números, puntos o guiones. No lo cambies entre versiones.</td></tr>
+  <tr><td><code>name</code>, <code>author</code></td><td>Hasta 40 caracteres.</td></tr>
+  <tr><td><code>version</code></td><td>Hasta 20 caracteres.</td></tr>
+  <tr><td><code>description</code></td><td>Opcional, hasta 160 caracteres.</td></tr>
+  <tr><td><code>api</code></td><td><code>1</code></td></tr>
+  <tr><td><code>permissions</code></td><td>Lo que necesita, de la lista de abajo.</td></tr>
+  <tr><td><code>settings</code></td><td>Opcional. Hasta 5 datos que la persona escribe en Moon Player, como una clave de API: <code>[{ "key": "clave", "label": "Clave de API", "secret": true }]</code>. Se guardan en el Administrador de credenciales de Windows.</td></tr>
+</table>
+</div>
+
+<h2>3. Permisos</h2>
+<p>Pide solo lo que uses: la persona que lo agrega ve la lista.</p>
+<div class="tabla">
+<table>
+  <tr><th>Permiso</th><th>Qué da</th></tr>
+  <tr><td><code>spectrum</code></td><td>El espectro y el pico de cada lado. Hace falta para aparecer como visualizador.</td></tr>
+  <tr><td><code>page</code></td><td>Una página propia, que se abre desde Plug-ins.</td></tr>
+  <tr><td><code>net:api.ejemplo.com</code></td><td>Conectarse a ese sitio, por https. <code>net:*.ejemplo.com</code> vale para sus subdominios. Hasta 10.</td></tr>
+  <tr><td><code>play:radio</code></td><td>Ofrecer emisoras de radio en su página. Suenan solo cuando la persona las pulsa.</td></tr>
+  <tr><td><code>nowPlaying</code></td><td>Qué canción suena.</td></tr>
+  <tr><td><code>control</code></td><td>Pausar, seguir y cambiar de canción.</td></tr>
+  <tr><td><code>storage</code></td><td>Guardar ajustes propios.</td></tr>
+</table>
+</div>
+
+<h2>4. Lo que recibes</h2>
+<p>Todo llega por <code>onmessage</code>, con un campo <code>type</code>.</p>
+<div class="tabla">
+<table>
+  <tr><th>Mensaje</th><th>Con</th><th>Cuándo</th></tr>
+  <tr><td><code>start</code></td><td><code>saved</code>: lo último que guardaste, o <code>null</code>. <code>settings</code>: lo que escribió la persona. <code>language</code>: el idioma de la app (<code>es</code>, <code>en</code> o <code>de</code>). En un visualizador, además <code>canvas</code> (un <code>OffscreenCanvas</code>), <code>width</code> y <code>height</code></td><td>Una vez, lo primero.</td></tr>
+  <tr><td><code>size</code></td><td><code>width</code> y <code>height</code>, en píxeles reales</td><td>Al cambiar de tamaño.</td></tr>
+  <tr><td><code>frame</code></td><td><code>bands</code>: 96 números de 0 a 1, de 25 Hz a 20 kHz en escala logarítmica. <code>levels</code>: pico izquierdo y derecho, de 0 a 1</td><td>Hasta 60 veces por segundo.</td></tr>
+  <tr><td><code>track</code></td><td><code>track</code>: <code>title</code>, <code>artist</code>, <code>album</code>, <code>durationMs</code>, <code>color</code> (el de la portada), o <code>null</code></td><td>Con <code>nowPlaying</code>, al empezar y al cambiar de canción.</td></tr>
+  <tr><td><code>search</code></td><td><code>text</code></td><td>Al buscar en su página.</td></tr>
+  <tr><td><code>open</code></td><td><code>id</code> de la fila</td><td>Al pulsar una fila sin <code>url</code>.</td></tr>
+  <tr><td><code>filter</code></td><td><code>id</code> del filtro</td><td>Al pulsar un filtro.</td></tr>
+  <tr><td><code>favorite</code></td><td><code>id</code> de la fila</td><td>Al pulsar el corazón. El plug-in decide si pasa a ser favorita y manda la lista de nuevo.</td></tr>
+  <tr><td><code>back</code></td><td></td><td>Al pulsar «Volver».</td></tr>
+</table>
+</div>
+<p>En pausa, con DSD nativo o DoP, y cuando la música suena en otro equipo, no hay nada que medir y los números llegan a cero. El fondo del lienzo es transparente: detrás se ve la portada, oscurecida.</p>
+
+<h2>5. Lo que puedes mandar</h2>
+<pre><code>postMessage({ type: "control", action: "next" }); // «next», «previous» o «togglePause»
+postMessage({ type: "save", value: { color: "rojo" } }); // hasta 16 000 caracteres en JSON</code></pre>
+
+<h3>La página</h3>
+<p>Tú das los datos y Moon Player los dibuja. Cada mensaje reemplaza la lista entera:</p>
+<pre><code>postMessage({
+  type: "list",
+  title: "Resultados", // opcional
+  message: "", // opcional: «Buscando…», «Sin resultados»
+  back: false, // enseña «Volver»
+  items: [{ id: "1", title: "Título", subtitle: "Artista", detail: "1998", url: "https://ejemplo.com/1" }],
+});</code></pre>
+<p>Una fila con <code>url</code> se abre en el navegador, si es de un sitio declarado. Sin <code>url</code>, te llega <code>open</code>. Hasta 500 filas y 300 caracteres por texto. El plug-in solo corre mientras su página está abierta, y se arranca de nuevo cuando la persona cambia sus datos de acceso.</p>
+
+<p>Además, si hacen falta:</p>
+<pre><code>postMessage({
+  type: "list",
+  filters: [{ id: "todas", title: "Todas", on: true }], // hasta 8 botones encima de la lista
+  tilesTitle: "Tus favoritas",
+  tiles: [], // filas como las de «items», en mosaico y encima; solo las que llevan «play»
+  items: [
+    {
+      id: "1",
+      title: "Nombre de la emisora",
+      subtitle: "Jazz · España",
+      detail: "FLAC",
+      play: "https://ejemplo.com/directo.flac", // con «play:radio»
+      image: "https://ejemplo.com/logo.png", // con «play:radio»; opcional
+      favorite: false, // sin este campo no hay corazón
+    },
+  ],
+});</code></pre>
+<p><code>play</code> es la dirección del audio en directo (http o https, FLAC, MP3, AAC u Ogg Vorbis), no la de una lista <code>.m3u</code>, <code>.pls</code> ni HLS. Puede ser de un sitio sin declarar, pero no de la red local. Las demás emisoras de la lista quedan detrás, para pasar a ellas con «Siguiente».</p>
+<p><code>image</code> es la imagen de la emisora (JPEG, PNG, WebP o ICO, de 48 píxeles o más y hasta 2 MB), de un sitio declarado. Moon Player la descarga cuando la fila está a la vista. Sin ella, o si no vale, van las siglas.</p>
+
+<h3>Internet</h3>
+<p><code>fetch</code> no existe aquí. Usa <code>moon.fetch</code>, que hace la petición a través de Moon Player:</p>
+<pre><code>const res = await moon.fetch("https://api.ejemplo.com/buscar", {
+  method: "POST", // GET, POST, PUT o DELETE
+  headers: { Authorization: `Bearer ${clave}` },
+  body: JSON.stringify({ q: "jazz" }),
+});
+if (res.ok) mostrar(res.json()); // también: res.status, res.headers y res.text</code></pre>
+<p>Si algo falla, lanza un error con el motivo. Solo texto, hasta 5 MB por respuesta, 20 segundos y 6 peticiones a la vez. No hay cookies, y no se puede llegar a equipos de la red local.</p>
+
+<h2>6. Límites</h2>
+<p>El código corre en un <a href="https://developer.mozilla.org/docs/Web/API/Web_Workers_API">Web Worker</a> aislado: sin página, sin red propia, sin archivos, sin otros trabajadores y sin <code>eval</code>. WebAssembly sí funciona. Un plug-in no recibe el audio ni puede cambiarlo.</p>
+<p>Moon Player cierra el plug-in y avisa si da un error sin capturar, si manda más de 60 mensajes por segundo o si pasa 5 segundos sin responder.</p>
+
+<h2>7. Compartirlo</h2>
+<p>Manda el archivo <code>.moonplugin</code> a quien quieras, o publícalo en tu página o repositorio. Moon no revisa los plug-ins de la comunidad: cada persona ve los permisos y decide si lo agrega.</p>
+</section>
+
+<section id="en" lang="en">
+<h1>Make a plug-in for Moon Player</h1>
+<p class="muted">For Moon Player on Windows. <a href="../">Back to Moon</a></p>
+<nav class="lang"><a href="#es">Español</a> · <strong>English</strong></nav>
+<div class="resumen">
+<p><strong>In short</strong></p>
+<ul>
+  <li>A plug-in is a single text file ending in <code>.moonplugin</code>: a header followed by JavaScript. There is nothing to compile or install.</li>
+  <li>It can be a visualizer, which draws on top of the cover, or a service, with its own page to search, browse lists and offer radio stations.</li>
+  <li>They run isolated: they can’t see your files or change the sound, and they only reach the sites they declare.</li>
+</ul>
+</div>
+
+<h2>1. Your first plug-in</h2>
+<ol>
+  <li>Copy this code into a text file and save it as <code>bars.moonplugin</code>.</li>
+  <li>In Moon Player, open <strong>Plug-ins → Add plug-in…</strong> and choose the file. You’ll see what it can do before you accept it.</li>
+  <li>Play some music, open “Now playing” and choose “Bars” below the cover.</li>
+</ol>
+<pre><code>/* moon-plugin
+{
+  "id": "your-name.bars",
+  "name": "Bars",
+  "version": "1.0.0",
+  "author": "Your name",
+  "description": "One bar per band.",
+  "api": 1,
+  "permissions": ["spectrum"]
+}
+*/
+let ctx, w, h;
+
+onmessage = ({ data }) =&gt; {
+  if (data.type === "start") ctx = data.canvas.getContext("2d");
+  if (data.type === "start" || data.type === "size") {
+    w = ctx.canvas.width = data.width;
+    h = ctx.canvas.height = data.height;
+  }
+  if (data.type === "frame") {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "white";
+    data.bands.forEach((v, i) =&gt; ctx.fillRect((i * w) / 96, h - v * h, w / 96 - 1, v * h));
+  }
+};</code></pre>
+<p>To try a change, save the file and add it again: it replaces the previous one.</p>
+<p>The visualizer that comes with Moon Player is made the same way. <a href="espectro.moonplugin" download>Download its code</a> and use it as a starting point (MIT license). Change its <code>id</code>, because those starting with <code>moon.</code> are reserved.</p>
+<p>For a service, <a href="catalogo.moonplugin" download>download this example</a>, which searches concerts on the Internet Archive (its texts are in Spanish). Once added, open it from <strong>Plug-ins</strong>.</p>
+<p>Moon Player’s radio plug-in uses everything lists can do: <a href="radio.moonplugin" download>download its code</a>.</p>
+<p>Playing songs from a plug-in is not possible yet; radio stations are.</p>
+
+<h2>2. The header</h2>
+<p>The file must start with <code>/* moon-plugin</code>, with the header as JSON inside that comment. It can be up to 1 MB. Images and data go inside the code itself.</p>
+<div class="tabla">
+<table>
+  <tr><th>Field</th><th>What it is</th></tr>
+  <tr><td><code>id</code></td><td>3 to 64 lowercase letters without accents, numbers, dots or hyphens. Keep it the same between versions.</td></tr>
+  <tr><td><code>name</code>, <code>author</code></td><td>Up to 40 characters.</td></tr>
+  <tr><td><code>version</code></td><td>Up to 20 characters.</td></tr>
+  <tr><td><code>description</code></td><td>Optional, up to 160 characters.</td></tr>
+  <tr><td><code>api</code></td><td><code>1</code></td></tr>
+  <tr><td><code>permissions</code></td><td>What it needs, from the list below.</td></tr>
+  <tr><td><code>settings</code></td><td>Optional. Up to 5 values the person types in Moon Player, such as an API key: <code>[{ "key": "apiKey", "label": "API key", "secret": true }]</code>. They are stored in Windows Credential Manager.</td></tr>
+</table>
+</div>
+
+<h2>3. Permissions</h2>
+<p>Ask only for what you use: whoever adds it sees the list.</p>
+<div class="tabla">
+<table>
+  <tr><th>Permission</th><th>What it gives</th></tr>
+  <tr><td><code>spectrum</code></td><td>The spectrum and the peak of each side. Required to show up as a visualizer.</td></tr>
+  <tr><td><code>page</code></td><td>Its own page, opened from Plug-ins.</td></tr>
+  <tr><td><code>net:api.example.com</code></td><td>Connect to that site, over https. <code>net:*.example.com</code> covers its subdomains. Up to 10.</td></tr>
+  <tr><td><code>play:radio</code></td><td>Offer radio stations on its page. They only play when the person clicks them.</td></tr>
+  <tr><td><code>nowPlaying</code></td><td>Which song is playing.</td></tr>
+  <tr><td><code>control</code></td><td>Pause, resume and change songs.</td></tr>
+  <tr><td><code>storage</code></td><td>Save its own settings.</td></tr>
+</table>
+</div>
+
+<h2>4. What you receive</h2>
+<p>Everything arrives through <code>onmessage</code>, with a <code>type</code> field.</p>
+<div class="tabla">
+<table>
+  <tr><th>Message</th><th>With</th><th>When</th></tr>
+  <tr><td><code>start</code></td><td><code>saved</code>: the last thing you saved, or <code>null</code>. <code>settings</code>: what the person typed. <code>language</code>: the app’s language (<code>es</code>, <code>en</code> or <code>de</code>). In a visualizer, also <code>canvas</code> (an <code>OffscreenCanvas</code>), <code>width</code> and <code>height</code></td><td>Once, first of all.</td></tr>
+  <tr><td><code>size</code></td><td><code>width</code> and <code>height</code>, in real pixels</td><td>When the size changes.</td></tr>
+  <tr><td><code>frame</code></td><td><code>bands</code>: 96 numbers from 0 to 1, from 25 Hz to 20 kHz on a logarithmic scale. <code>levels</code>: left and right peak, from 0 to 1</td><td>Up to 60 times per second.</td></tr>
+  <tr><td><code>track</code></td><td><code>track</code>: <code>title</code>, <code>artist</code>, <code>album</code>, <code>durationMs</code>, <code>color</code> (the cover’s), or <code>null</code></td><td>With <code>nowPlaying</code>, at the start and when the song changes.</td></tr>
+  <tr><td><code>search</code></td><td><code>text</code></td><td>When someone searches on its page.</td></tr>
+  <tr><td><code>open</code></td><td><code>id</code> of the row</td><td>When a row without <code>url</code> is clicked.</td></tr>
+  <tr><td><code>filter</code></td><td><code>id</code> of the filter</td><td>When a filter is clicked.</td></tr>
+  <tr><td><code>favorite</code></td><td><code>id</code> of the row</td><td>When the heart is clicked. The plug-in decides whether it becomes a favorite and sends the list again.</td></tr>
+  <tr><td><code>back</code></td><td></td><td>When “Back” is clicked.</td></tr>
+</table>
+</div>
+<p>While paused, with native DSD or DoP, and when the music plays on another device, there is nothing to measure and the numbers are zero. The canvas background is transparent: the darkened cover shows behind it.</p>
+
+<h2>5. What you can send</h2>
+<pre><code>postMessage({ type: "control", action: "next" }); // "next", "previous" or "togglePause"
+postMessage({ type: "save", value: { color: "red" } }); // up to 16,000 characters of JSON</code></pre>
+
+<h3>The page</h3>
+<p>You provide the data and Moon Player draws it. Each message replaces the whole list:</p>
+<pre><code>postMessage({
+  type: "list",
+  title: "Results", // optional
+  message: "", // optional: "Searching…", "No results"
+  back: false, // shows "Back"
+  items: [{ id: "1", title: "Title", subtitle: "Artist", detail: "1998", url: "https://example.com/1" }],
+});</code></pre>
+<p>A row with a <code>url</code> opens in the browser, if it belongs to a declared site. Without one, you receive <code>open</code>. Up to 500 rows and 300 characters per text. The plug-in only runs while its page is open, and restarts when the person changes their access details.</p>
+
+<p>Also, if you need them:</p>
+<pre><code>postMessage({
+  type: "list",
+  filters: [{ id: "all", title: "All", on: true }], // up to 8 buttons above the list
+  tilesTitle: "Your favorites",
+  tiles: [], // rows like those in "items", shown as tiles on top; only those with "play"
+  items: [
+    {
+      id: "1",
+      title: "Station name",
+      subtitle: "Jazz · Spain",
+      detail: "FLAC",
+      play: "https://example.com/live.flac", // with "play:radio"
+      image: "https://example.com/logo.png", // with "play:radio"; optional
+      favorite: false, // without this field there is no heart
+    },
+  ],
+});</code></pre>
+<p><code>play</code> is the address of the live audio (http or https, FLAC, MP3, AAC or Ogg Vorbis), not of a <code>.m3u</code>, <code>.pls</code> or HLS playlist. It can belong to an undeclared site, but not to the local network. The other stations in the list are queued behind it, so “Next” moves on to them.</p>
+<p><code>image</code> is the station’s picture (JPEG, PNG, WebP or ICO, 48 pixels or more and up to 2 MB), from a declared site. Moon Player downloads it when the row is visible. Without it, or if it can’t be used, the initials are shown.</p>
+
+<h3>Internet</h3>
+<p><code>fetch</code> doesn’t exist here. Use <code>moon.fetch</code>, which makes the request through Moon Player:</p>
+<pre><code>const res = await moon.fetch("https://api.example.com/search", {
+  method: "POST", // GET, POST, PUT or DELETE
+  headers: { Authorization: `Bearer ${apiKey}` },
+  body: JSON.stringify({ q: "jazz" }),
+});
+if (res.ok) show(res.json()); // also: res.status, res.headers and res.text</code></pre>
+<p>If something fails, it throws an error with the reason. Text only, up to 5 MB per response, 20 seconds and 6 requests at a time. There are no cookies, and devices on the local network can’t be reached.</p>
+
+<h2>6. Limits</h2>
+<p>The code runs in an isolated <a href="https://developer.mozilla.org/docs/Web/API/Web_Workers_API">Web Worker</a>: no page, no direct network, no files, no other workers and no <code>eval</code>. WebAssembly does work. A plug-in never receives the audio and can’t change it.</p>
+<p>Moon Player closes the plug-in and says so if it throws an uncaught error, sends more than 60 messages per second, or goes 5 seconds without responding.</p>
+
+<h2>7. Sharing it</h2>
+<p>Send the <code>.moonplugin</code> file to anyone, or publish it on your page or repository. Moon doesn’t review community plug-ins: each person sees the permissions and decides whether to add it.</p>
+</section>
+
+</main>
+</body>
+</html>

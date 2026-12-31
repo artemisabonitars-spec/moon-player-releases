@@ -1,0 +1,46 @@
+/* moon-plugin
+{
+  "id": "moon.espectro",
+  "name": "Espectro",
+  "version": "1.0.0",
+  "author": "Moon",
+  "description": "Barras de frecuencia mientras suena la música.",
+  "api": 1,
+  "permissions": ["spectrum"]
+}
+*/
+let ctx, w = 1, h = 1;
+let bars = [], peaks = [];
+
+onmessage = ({ data }) => {
+  if (data.type === "start") ctx = data.canvas.getContext("2d");
+  if (data.type === "start" || data.type === "size") {
+    ({ width: w, height: h } = data);
+    ctx.canvas.width = w;
+    ctx.canvas.height = h;
+  }
+  if (data.type === "frame") draw(data.bands);
+};
+
+function draw(bands) {
+  // Menos barras cuanto más estrecho: cada una junta varias bandas.
+  const group = w < 700 ? 3 : 2;
+  const n = Math.ceil(bands.length / group);
+  const step = w / n, bar = step * 0.62, cap = Math.max(2, h * 0.004);
+  const fill = ctx.createLinearGradient(0, h * 0.1, 0, h);
+  fill.addColorStop(0, "rgba(255,255,255,.96)");
+  fill.addColorStop(1, "rgba(255,255,255,.35)");
+  ctx.clearRect(0, 0, w, h);
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(...bands.slice(i * group, (i + 1) * group));
+    // Sube al momento y baja con suavidad; la marca de arriba cae más despacio.
+    bars[i] = Math.max(v, (bars[i] ?? 0) - 0.022);
+    peaks[i] = Math.max(bars[i], (peaks[i] ?? 0) - 0.006);
+    if (peaks[i] <= 0) continue;
+    const x = i * step + (step - bar) / 2, tall = bars[i] * h * 0.9;
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, h - tall, bar, tall);
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    ctx.fillRect(x, h - peaks[i] * h * 0.9 - cap * 2, bar, cap);
+  }
+}

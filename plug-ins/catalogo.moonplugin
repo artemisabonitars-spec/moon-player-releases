@@ -1,0 +1,45 @@
+/* moon-plugin
+{
+  "id": "ejemplo.conciertos",
+  "name": "Conciertos de Internet Archive",
+  "version": "1.0.0",
+  "author": "Ejemplo de la guía",
+  "description": "Busca conciertos en directo y ábrelos en el navegador.",
+  "api": 1,
+  "permissions": ["page", "net:archive.org"]
+}
+*/
+let last = 0;
+
+onmessage = ({ data }) => {
+  if (data.type === "start") search("");
+  if (data.type === "search") search(data.text);
+};
+
+async function search(text) {
+  const mine = ++last;
+  postMessage({ type: "list", items: [], message: "Buscando…" });
+  const url = new URL("https://archive.org/advancedsearch.php");
+  url.searchParams.set("q", `collection:etree AND mediatype:etree ${text}`);
+  for (const field of ["identifier", "title", "creator", "year"]) url.searchParams.append("fl[]", field);
+  url.searchParams.set("sort[]", "downloads desc");
+  url.searchParams.set("rows", "50");
+  url.searchParams.set("output", "json");
+  let answer;
+  try {
+    const res = await moon.fetch(url);
+    if (!res.ok) throw new Error(`error ${res.status}`);
+    answer = res.json().response.docs.map((d) => ({
+      id: d.identifier,
+      title: d.title,
+      subtitle: d.creator,
+      detail: d.year,
+      url: `https://archive.org/details/${d.identifier}`,
+    }));
+  } catch (e) {
+    if (mine === last) postMessage({ type: "list", items: [], message: `No se pudo buscar: ${e.message}` });
+    return;
+  }
+  // Si ya se buscó otra cosa, esta respuesta llega tarde.
+  if (mine === last) postMessage({ type: "list", items: answer, message: answer.length ? "" : "Sin resultados" });
+}

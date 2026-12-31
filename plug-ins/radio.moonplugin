@@ -1,0 +1,275 @@
+/* moon-plugin
+{
+  "id": "moon.radio",
+  "name": "Radio",
+  "version": "1.1.1",
+  "author": "Moon",
+  "description": "Emisoras de radio de todo el mundo, con las que emiten sin pérdida primero.",
+  "api": 1,
+  "permissions": ["page", "play:radio", "storage", "net:*.api.radio-browser.info"]
+}
+*/
+const TEXTS = {
+  es: {
+    stations: "Emisoras", results: "Resultados", favorites: "Tus favoritas",
+    lossless: "Sin pérdida", all: "Todas", genre: "Género", country: "País",
+    loading: "Buscando emisoras…", none: "No se encontró ninguna emisora.",
+    offline: "No se pudo consultar el directorio de emisoras. Revisa tu conexión a internet.",
+    full: "Ya no caben más favoritas. Quita alguna para agregar otra.",
+    own: "Dirección escrita por ti",
+    mixes: ["Mezcla ecléctica", "Tranquila", "Rock", "Músicas del mundo"],
+  },
+  en: {
+    stations: "Stations", results: "Results", favorites: "Your favourites",
+    lossless: "Lossless", all: "All", genre: "Genre", country: "Country",
+    loading: "Finding stations…", none: "No stations found.",
+    offline: "Couldn't reach the station directory. Check your internet connection.",
+    full: "Your favourites are full. Remove one to add another.",
+    own: "Address you typed",
+    mixes: ["Eclectic mix", "Mellow", "Rock", "World music"],
+  },
+  de: {
+    stations: "Sender", results: "Ergebnisse", favorites: "Deine Favoriten",
+    lossless: "Verlustfrei", all: "Alle", genre: "Genre", country: "Land",
+    loading: "Sender werden gesucht…", none: "Keine Sender gefunden.",
+    offline: "Das Senderverzeichnis ist nicht erreichbar. Prüfe deine Internetverbindung.",
+    full: "Mehr Favoriten passen nicht. Entferne einen, um einen neuen hinzuzufügen.",
+    own: "Von dir eingegebene Adresse",
+    mixes: ["Bunte Mischung", "Ruhig", "Rock", "Weltmusik"],
+  },
+};
+/** Etiqueta del directorio (en inglés) y su nombre en español y alemán. */
+const GENRES = [
+  ["ambient", "Ambient", "Ambient"], ["blues", "Blues", "Blues"], ["classical", "Clásica", "Klassik"],
+  ["country", "Country", "Country"], ["electronic", "Electrónica", "Elektronisch"], ["folk", "Folk", "Folk"],
+  ["hip hop", "Hip hop", "Hip-Hop"], ["indie", "Indie", "Indie"], ["jazz", "Jazz", "Jazz"], ["latin", "Latina", "Latin"],
+  ["metal", "Metal", "Metal"], ["news", "Noticias", "Nachrichten"], ["oldies", "Clásicos de siempre", "Oldies"],
+  ["pop", "Pop", "Pop"], ["reggae", "Reggae", "Reggae"], ["rock", "Rock", "Rock"], ["soul", "Soul", "Soul"],
+  ["soundtrack", "Bandas sonoras", "Filmmusik"], ["world music", "Músicas del mundo", "Weltmusik"],
+];
+/** «all» reparte entre todos los servidores; los otros quedan por si falla. */
+const SERVERS = ["all", "de1", "fi1"];
+/** Radio Paradise, desactivada por ahora. Con `true` vuelve entera (ADR-0192). */
+const PARADISE = false;
+/** Lo que sabe tocar Moon Player en directo. */
+const CODECS = ["FLAC", "MP3", "AAC", "AAC+", "OGG"];
+/** Moon Player admite hasta 16 384 caracteres guardados. */
+const MAX_SAVED = 16000;
+
+/** La imagen de Radio Paradise que da el directorio, para sus canales fijos. */
+let paradiseImage = "";
+let t, lang, last = 0;
+let favorites = [];
+let stations = [];
+/** Lo que se ve ahora, sin las favoritas. */
+let view = { items: [] };
+
+const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+const lossless = (s) => s.codec === "FLAC";
+const paradise = () =>
+  !PARADISE ? [] :
+  [["", "flacm"], [" Mellow", "mellow-flacm"], [" Rock", "rock-flacm"], [" Global", "global-flacm"]].map(([name, path], i) => ({
+    id: `paradise-${i}`,
+    name: `Radio Paradise${name}`,
+    about: t.mixes[i],
+    codec: "FLAC",
+    play: `http://stream.radioparadise.com/${path}`,
+  }));
+
+/** Dirección de la imagen que publica la emisora; una muy larga no cabría entre las favoritas. */
+const imageOf = (s) => (/^https?:/i.test(s.favicon ?? "") && s.favicon.length <= 300 ? s.favicon : "");
+
+/** Emisoras que no admiten apps ajenas: SomaFM lo prohíbe y Sveriges Radio pide permiso escrito. */
+const forbidden = (s) =>
+  (!PARADISE && /radio\s?paradise/i.test(`${s.name} ${s.homepage} ${s.url} ${s.url_resolved}`)) ||
+  /soma\s?\.?fm|sveriges\s?radio|\bsr\.se\b/i.test(`${s.name} ${s.homepage} ${s.url} ${s.url_resolved}`) || (s.countrycode === "SE" && /^sr\b/i.test(s.name));
+
+const countryName = (code) => {
+  try {
+    return new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? "";
+  } catch {
+    return "";
+  }
+};
+
+function station(s) {
+  const play = s.url_resolved || s.url;
+  if (!s.name?.trim() || !CODECS.includes(s.codec) || s.hls || forbidden(s)) return [];
+  if (/\.(m3u8?|pls|asx)($|\?)/i.test(play)) return [];
+  if (play.includes("radioparadise.com")) paradiseImage ||= imageOf(s);
+  // Las de Radio Paradise sin pérdida ya van las primeras, con los títulos.
+  if (s.codec === "FLAC" && play.includes("radioparadise.com")) return [];
+  const tags = (s.tags ?? "").split(",").filter(Boolean).slice(0, 2).map(tagName).join(", ");
+  return [{ id: s.stationuuid, name: s.name.trim(), about: [tags, countryName(s.countrycode)].filter(Boolean).join(" · "), codec: s.codec, bitrate: s.bitrate, play, image: imageOf(s) }];
+}
+
+async function ask(path) {
+  let error;
+  for (const server of SERVERS) {
+    try {
+      const res = await moon.fetch(`https://${server}.api.radio-browser.info/json/${path}`);
+      if (res.ok) return res.json();
+      error = new Error(String(res.status));
+    } catch (e) {
+      error = e;
+    }
+  }
+  throw error;
+}
+
+const find = async (filter) => {
+  const query = new URLSearchParams({ hidebroken: "true", order: "clickcount", reverse: "true", limit: "100", ...filter });
+  return (await ask(`stations/search?${query}`)).flatMap(station);
+};
+
+const row = (s) => ({
+  id: s.id,
+  title: s.name,
+  subtitle: s.about,
+  detail: s.codec === "FLAC" || !s.bitrate ? s.codec : `${s.codec} ${s.bitrate}`,
+  play: s.play,
+  image: s.image || (s.id.startsWith("paradise-") ? paradiseImage : ""),
+  favorite: favorites.some((f) => f.id === s.id),
+});
+
+function show(changes) {
+  view = { ...view, message: "", ...changes };
+  postMessage({
+    type: "list",
+    title: view.title,
+    message: view.message,
+    back: view.back,
+    tilesTitle: t.favorites,
+    // Las que ya no se pueden enseñar se guardan igual, por si vuelven.
+    tiles: favorites.filter((f) => !forbidden({ name: f.name, url: f.play })).map(row),
+    filters: ["lossless", "all", "genre", "country"].map((id) => ({ id, title: t[id], on: view.filter === id })),
+    items: view.rows ?? stations.map(row),
+  });
+}
+
+/** Enseña lo que devuelva `load`, salvo que entretanto se haya pedido otra cosa. */
+async function list(changes, load, first = []) {
+  const mine = ++last;
+  stations = first;
+  show({ back: false, rows: null, ...changes, message: t.loading });
+  let found, message = "";
+  try {
+    found = await load();
+  } catch {
+    found = [];
+    message = t.offline;
+  }
+  if (mine !== last) return;
+  const seen = new Set();
+  // Primero las que no pierden calidad; dentro de cada grupo se respeta el orden.
+  stations = [...first, ...found.filter(lossless), ...found.filter((s) => !lossless(s))].filter((s) => !seen.has(s.play) && seen.add(s.play));
+  show({ message: message || (stations.length ? "" : t.none) });
+}
+
+async function choices(filter, load) {
+  const mine = ++last;
+  stations = [];
+  show({ filter, title: t[filter], back: false, rows: [], message: t.loading });
+  let rows = [], message = "";
+  try {
+    rows = await load();
+  } catch {
+    message = t.offline;
+  }
+  if (mine === last) show({ rows, message });
+}
+
+const genreName = ([tag, es, de]) => ({ es, de })[lang] ?? tag[0].toUpperCase() + tag.slice(1);
+const tagName = (tag) => genreName(GENRES.find((g) => g[0] === tag) ?? [tag, tag, tag]);
+const byTitle = (a, b) => a.title.localeCompare(b.title, lang);
+
+function filter(id) {
+  if (id === "lossless") return list({ filter: id, title: t.stations }, () => find({ codec: "FLAC" }), paradise());
+  if (id === "all") return list({ filter: id, title: t.stations }, () => find({}), paradise());
+  if (id === "genre") return choices(id, async () => GENRES.map((g) => ({ id: g[0], title: genreName(g) })).sort(byTitle));
+  if (id === "country")
+    return choices(id, async () =>
+      (await ask("countries"))
+        .flatMap((c) => {
+          const title = countryName(c.iso_3166_1);
+          return title && title !== c.iso_3166_1 ? [{ id: c.iso_3166_1, title, detail: c.stationcount }] : [];
+        })
+        .sort(byTitle),
+    );
+}
+
+const open = (id) =>
+  view.filter === "country"
+    ? list({ title: countryName(id), back: true }, () => find({ countrycode: id }))
+    : list({ title: tagName(id), back: true }, () => find({ tag: id }));
+
+/** Código del país que se llama así en el idioma de la app o en inglés. */
+function countryCode(text) {
+  const names = [lang, "en"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  // Los códigos de países que ya no existen («DD») llevan el nombre del actual.
+  const current = (code) => Intl.getCanonicalLocales(`und-${code}`)[0] === `und-${code}`;
+  return letters.flatMap((a) => letters.map((b) => a + b)).find((code) => current(code) && names.some((n) => fold(n.of(code)) === text && n.of(code) !== code));
+}
+
+function search(text) {
+  if (!text) return filter("lossless");
+  const changes = { filter: "", title: t.results };
+  if (/^https?:\/\//i.test(text)) {
+    const url = URL.canParse(text) ? new URL(text) : null;
+    const known = url && !forbidden({ name: "", url: text }) && text.length < 280;
+    return list(changes, async () => (known ? [{ id: `u ${url.href}`, name: url.hostname, about: t.own, codec: "", play: url.href }] : []));
+  }
+  const word = fold(text);
+  const code = countryCode(word);
+  const tag = GENRES.find((g) => g.some((name) => fold(name) === word))?.[0] ?? word;
+  return list(
+    changes,
+    async () => {
+      const answers = await Promise.allSettled([find({ name: text }), find({ tag }), code ? find({ countrycode: code }) : []]);
+      const found = answers.flatMap((a) => a.value ?? []);
+      if (!found.length && answers.some((a) => a.reason)) throw new Error();
+      return found;
+    },
+    paradise().filter((s) => fold(`${s.name} ${s.about}`).includes(word)),
+  );
+}
+
+/** Las favoritas guardadas antes de que hubiera imágenes: se completan una vez. */
+async function addImages() {
+  const old = favorites.filter((f) => f.image === undefined && /^[\da-f-]{36}$/i.test(f.id));
+  if (!old.length) return;
+  const found = await ask(`stations/byuuid?uuids=${old.map((f) => f.id).join()}`).catch(() => null);
+  if (!found) return;
+  const images = new Map(found.map((s) => [s.stationuuid, imageOf(s)]));
+  favorites = favorites.map((f) => (images.has(f.id) ? { ...f, image: images.get(f.id) } : f));
+  // Si con las imágenes no cupieran, se ven hoy y no se guardan: las favoritas no se pierden.
+  if (JSON.stringify(favorites).length <= MAX_SAVED) postMessage({ type: "save", value: favorites });
+  show({ message: view.message });
+}
+
+function favorite(id) {
+  const old = favorites;
+  const s = stations.find((x) => x.id === id);
+  if (favorites.some((f) => f.id === id)) favorites = favorites.filter((f) => f.id !== id);
+  else if (s) favorites = [...favorites, s];
+  const full = favorites.length > old.length && JSON.stringify(favorites).length > MAX_SAVED;
+  if (full) favorites = old;
+  else postMessage({ type: "save", value: favorites });
+  show({ message: full ? t.full : view.message });
+}
+
+onmessage = ({ data }) => {
+  if (data.type === "start") {
+    lang = data.language in TEXTS ? data.language : "en";
+    t = TEXTS[lang];
+    if (Array.isArray(data.saved)) favorites = data.saved;
+    void filter("lossless");
+    void addImages();
+  }
+  if (data.type === "search") void search(data.text.trim());
+  if (data.type === "filter") void filter(data.id);
+  if (data.type === "open") void open(data.id);
+  if (data.type === "back") void filter(view.filter);
+  if (data.type === "favorite") favorite(data.id);
+};
