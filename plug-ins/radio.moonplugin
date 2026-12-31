@@ -49,7 +49,7 @@ const GENRES = [
 ];
 /** «all» reparte entre todos los servidores; los otros quedan por si falla. */
 const SERVERS = ["all", "de1", "fi1"];
-/** Radio Paradise, fuera hasta que contesten al correo de permiso (Sara, 2026-12-31). Con `true` vuelve entera. */
+/** Radio Paradise, desactivada por ahora. Con `true` vuelve entera (ADR-0192). */
 const PARADISE = false;
 /** Lo que sabe tocar Moon Player en directo. */
 const CODECS = ["FLAC", "MP3", "AAC", "AAC+", "OGG"];
