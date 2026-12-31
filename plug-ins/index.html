@@ -163,11 +163,13 @@ postMessage({ type: "save", value: { color: "rojo" } }); // hasta 16 000 caracte
       subtitle: "Jazz · España",
       detail: "FLAC",
       play: "https://ejemplo.com/directo.flac", // con «play:radio»
+      image: "https://ejemplo.com/logo.png", // con «play:radio»; opcional
       favorite: false, // sin este campo no hay corazón
     },
   ],
 });</code></pre>
 <p><code>play</code> es la dirección del audio en directo (http o https, FLAC, MP3, AAC u Ogg Vorbis), no la de una lista <code>.m3u</code>, <code>.pls</code> ni HLS. Puede ser de un sitio sin declarar, pero no de la red local. Las demás emisoras de la lista quedan detrás, para pasar a ellas con «Siguiente».</p>
+<p><code>image</code> es la imagen de la emisora (JPEG, PNG, WebP o ICO, de 48 píxeles o más y hasta 2 MB), de un sitio declarado. Moon Player la descarga cuando la fila está a la vista. Sin ella, o si no vale, van las siglas.</p>
 
 <h3>Internet</h3>
 <p><code>fetch</code> no existe aquí. Usa <code>moon.fetch</code>, que hace la petición a través de Moon Player:</p>
@@ -313,11 +315,13 @@ postMessage({ type: "save", value: { color: "red" } }); // up to 16,000 characte
       subtitle: "Jazz · Spain",
       detail: "FLAC",
       play: "https://example.com/live.flac", // with "play:radio"
+      image: "https://example.com/logo.png", // with "play:radio"; optional
       favorite: false, // without this field there is no heart
     },
   ],
 });</code></pre>
 <p><code>play</code> is the address of the live audio (http or https, FLAC, MP3, AAC or Ogg Vorbis), not of a <code>.m3u</code>, <code>.pls</code> or HLS playlist. It can belong to an undeclared site, but not to the local network. The other stations in the list are queued behind it, so “Next” moves on to them.</p>
+<p><code>image</code> is the station’s picture (JPEG, PNG, WebP or ICO, 48 pixels or more and up to 2 MB), from a declared site. Moon Player downloads it when the row is visible. Without it, or if it can’t be used, the initials are shown.</p>
 
 <h3>Internet</h3>
 <p><code>fetch</code> doesn’t exist here. Use <code>moon.fetch</code>, which makes the request through Moon Player:</p>

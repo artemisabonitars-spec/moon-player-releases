@@ -2,7 +2,7 @@
 {
   "id": "moon.radio",
   "name": "Radio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Moon",
   "description": "Emisoras de radio de todo el mundo, con las que emiten sin pérdida primero.",
   "api": 1,
@@ -54,6 +54,8 @@ const CODECS = ["FLAC", "MP3", "AAC", "AAC+", "OGG"];
 /** Moon Player admite hasta 16 384 caracteres guardados. */
 const MAX_SAVED = 16000;
 
+/** La imagen de Radio Paradise que da el directorio, para sus canales fijos. */
+let paradiseImage = "";
 let t, lang, last = 0;
 let favorites = [];
 let stations = [];
@@ -71,6 +73,9 @@ const paradise = () =>
     play: `http://stream.radioparadise.com/${path}`,
   }));
 
+/** Dirección de la imagen que publica la emisora; una muy larga no cabría entre las favoritas. */
+const imageOf = (s) => (/^https?:/i.test(s.favicon ?? "") && s.favicon.length <= 300 ? s.favicon : "");
+
 /** Emisoras que no admiten apps ajenas: SomaFM lo prohíbe y Sveriges Radio pide permiso escrito. */
 const forbidden = (s) =>
   /soma\s?\.?fm|sveriges\s?radio|\bsr\.se\b/i.test(`${s.name} ${s.homepage} ${s.url} ${s.url_resolved}`) || (s.countrycode === "SE" && /^sr\b/i.test(s.name));
@@ -87,10 +92,11 @@ function station(s) {
   const play = s.url_resolved || s.url;
   if (!s.name?.trim() || !CODECS.includes(s.codec) || s.hls || forbidden(s)) return [];
   if (/\.(m3u8?|pls|asx)($|\?)/i.test(play)) return [];
+  if (play.includes("radioparadise.com")) paradiseImage ||= imageOf(s);
   // Las de Radio Paradise sin pérdida ya van las primeras, con los títulos.
   if (s.codec === "FLAC" && play.includes("radioparadise.com")) return [];
   const tags = (s.tags ?? "").split(",").filter(Boolean).slice(0, 2).map(tagName).join(", ");
-  return [{ id: s.stationuuid, name: s.name.trim(), about: [tags, countryName(s.countrycode)].filter(Boolean).join(" · "), codec: s.codec, bitrate: s.bitrate, play }];
+  return [{ id: s.stationuuid, name: s.name.trim(), about: [tags, countryName(s.countrycode)].filter(Boolean).join(" · "), codec: s.codec, bitrate: s.bitrate, play, image: imageOf(s) }];
 }
 
 async function ask(path) {
@@ -118,6 +124,7 @@ const row = (s) => ({
   subtitle: s.about,
   detail: s.codec === "FLAC" || !s.bitrate ? s.codec : `${s.codec} ${s.bitrate}`,
   play: s.play,
+  image: s.image || (s.id.startsWith("paradise-") ? paradiseImage : ""),
   favorite: favorites.some((f) => f.id === s.id),
 });
 
@@ -223,6 +230,19 @@ function search(text) {
   );
 }
 
+/** Las favoritas guardadas antes de que hubiera imágenes: se completan una vez. */
+async function addImages() {
+  const old = favorites.filter((f) => f.image === undefined && /^[\da-f-]{36}$/i.test(f.id));
+  if (!old.length) return;
+  const found = await ask(`stations/byuuid?uuids=${old.map((f) => f.id).join()}`).catch(() => null);
+  if (!found) return;
+  const images = new Map(found.map((s) => [s.stationuuid, imageOf(s)]));
+  favorites = favorites.map((f) => (images.has(f.id) ? { ...f, image: images.get(f.id) } : f));
+  // Si con las imágenes no cupieran, se ven hoy y no se guardan: las favoritas no se pierden.
+  if (JSON.stringify(favorites).length <= MAX_SAVED) postMessage({ type: "save", value: favorites });
+  show({ message: view.message });
+}
+
 function favorite(id) {
   const old = favorites;
   const s = stations.find((x) => x.id === id);
@@ -240,6 +260,7 @@ onmessage = ({ data }) => {
     t = TEXTS[lang];
     if (Array.isArray(data.saved)) favorites = data.saved;
     void filter("lossless");
+    void addImages();
   }
   if (data.type === "search") void search(data.text.trim());
   if (data.type === "filter") void filter(data.id);
